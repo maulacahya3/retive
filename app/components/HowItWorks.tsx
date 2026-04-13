@@ -1,27 +1,13 @@
 "use client";
 
 import { useReveal } from "../hooks/useReveal";
-
-const steps = [
-  {
-    num: "01",
-    title: "Share your problem",
-    desc: "Tell us what's not working — a process that wastes time, a system that doesn't exist yet, or a goal you can't seem to reach.",
-  },
-  {
-    num: "02",
-    title: "We analyze & plan",
-    desc: "Our team maps the right solution — whether it's a website, an automated workflow, or a complete operating system for your business.",
-  },
-  {
-    num: "03",
-    title: "We execute, you grow",
-    desc: "We build and deliver. You get a working solution — not a slide deck of recommendations. Not another meeting.",
-  },
-];
+import { useLang } from "../context/LanguageContext";
+import { t } from "../translations";
 
 export default function HowItWorks() {
   const { ref } = useReveal();
+  const { lang } = useLang();
+  const tx = t[lang].how;
 
   return (
     <section
@@ -33,10 +19,7 @@ export default function HowItWorks() {
         padding: "100px 56px",
       }}
     >
-      <div
-        ref={ref}
-        style={{ maxWidth: "1200px", margin: "0 auto" }}
-      >
+      <div ref={ref} style={{ maxWidth: "1200px", margin: "0 auto" }}>
         {/* Header */}
         <div
           className="reveal"
@@ -60,7 +43,7 @@ export default function HowItWorks() {
                 marginBottom: "16px",
               }}
             >
-              How it works
+              {tx.label}
             </div>
             <h2
               style={{
@@ -72,10 +55,10 @@ export default function HowItWorks() {
                 color: "var(--black)",
               }}
             >
-              Three steps.
+              {tx.heading1}
               <br />
               <em style={{ color: "var(--gray-400)", fontStyle: "italic" }}>
-                One outcome.
+                {tx.heading2}
               </em>
             </h2>
           </div>
@@ -87,8 +70,7 @@ export default function HowItWorks() {
               lineHeight: 1.65,
             }}
           >
-            No lengthy briefs. No guessing games. Just tell us what's slowing
-            you down.
+            {tx.sub}
           </p>
         </div>
 
@@ -103,7 +85,7 @@ export default function HowItWorks() {
             overflow: "hidden",
           }}
         >
-          {steps.map((step, i) => (
+          {tx.steps.map((step, i) => (
             <div
               key={step.num}
               className={`reveal reveal-d${i + 1}`}
@@ -117,8 +99,7 @@ export default function HowItWorks() {
                 ((e.currentTarget as HTMLElement).style.background = "#ede9e1")
               }
               onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLElement).style.background =
-                  "var(--cream)")
+                ((e.currentTarget as HTMLElement).style.background = "var(--cream)")
               }
             >
               <div

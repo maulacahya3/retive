@@ -1,32 +1,13 @@
 "use client";
 
 import { useReveal } from "../hooks/useReveal";
-
-const services = [
-  {
-    tag: "Build",
-    title: "Websites & Applications",
-    desc: "From landing pages to full-scale web applications. Designed to convert, built to last — delivered without the usual back-and-forth.",
-  },
-  {
-    tag: "Automate",
-    title: "Workflow Automation",
-    desc: "Repetitive tasks drain your team. We identify what can run automatically and build the systems that make it happen — reliably, every time.",
-  },
-  {
-    tag: "Systemize",
-    title: "Lean Operating Systems",
-    desc: "We connect your tools, processes, and team into a system that runs smoothly — even when you're not watching every step.",
-  },
-  {
-    tag: "Solve",
-    title: "Custom Solutions",
-    desc: "Not every problem fits a template. If your challenge is unique, we design something specifically for it — from the ground up.",
-  },
-];
+import { useLang } from "../context/LanguageContext";
+import { t } from "../translations";
 
 export default function Services() {
   const { ref } = useReveal();
+  const { lang } = useLang();
+  const tx = t[lang].services;
 
   return (
     <section id="services" style={{ padding: "100px 56px", background: "var(--white)" }}>
@@ -54,7 +35,7 @@ export default function Services() {
                 marginBottom: "16px",
               }}
             >
-              What we do
+              {tx.label}
             </div>
             <h2
               style={{
@@ -67,9 +48,9 @@ export default function Services() {
                 maxWidth: "520px",
               }}
             >
-              Every problem has a shape.{" "}
+              {tx.heading}{" "}
               <em style={{ color: "var(--gray-400)", fontStyle: "italic" }}>
-                We know how to solve each one.
+                {tx.headingItalic}
               </em>
             </h2>
           </div>
@@ -93,7 +74,7 @@ export default function Services() {
               ((e.currentTarget as HTMLElement).style.opacity = "1")
             }
           >
-            Talk to us →
+            {tx.cta}
           </a>
         </div>
 
@@ -105,8 +86,8 @@ export default function Services() {
             gap: "16px",
           }}
         >
-          {services.map((s, i) => (
-            <ServiceCard key={s.tag} service={s} delay={i % 2 === 0 ? 1 : 2} />
+          {tx.items.map((s, i) => (
+            <ServiceCard key={s.tag} service={s} delay={i % 2 === 0 ? 1 : 2} learnMore={tx.learnMore} />
           ))}
         </div>
       </div>
@@ -117,9 +98,11 @@ export default function Services() {
 function ServiceCard({
   service,
   delay,
+  learnMore,
 }: {
-  service: (typeof services)[0];
+  service: { tag: string; title: string; desc: string };
   delay: number;
+  learnMore: string;
 }) {
   return (
     <div
@@ -205,7 +188,7 @@ function ServiceCard({
           ((e.currentTarget as HTMLElement).style.borderColor = "var(--gray-200)")
         }
       >
-        Learn more →
+        {learnMore}
       </a>
     </div>
   );

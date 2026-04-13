@@ -1,9 +1,13 @@
 "use client";
 
 import { useReveal } from "../hooks/useReveal";
+import { useLang } from "../context/LanguageContext";
+import { t } from "../translations";
 
 export default function CTA() {
   const { ref } = useReveal();
+  const { lang } = useLang();
+  const tx = t[lang].cta;
 
   return (
     <section
@@ -33,7 +37,7 @@ export default function CTA() {
               marginBottom: "16px",
             }}
           >
-            Let's talk
+            {tx.label}
           </div>
           <h2
             style={{
@@ -47,9 +51,9 @@ export default function CTA() {
               marginBottom: "20px",
             }}
           >
-            What problem can we solve for{" "}
+            {tx.heading}{" "}
             <em style={{ color: "rgba(255,255,255,0.35)", fontStyle: "italic" }}>
-              you?
+              {tx.headingItalic}
             </em>
           </h2>
           <p
@@ -60,8 +64,7 @@ export default function CTA() {
               maxWidth: "380px",
             }}
           >
-            No commitment. No jargon. Just a real conversation about what
-            you're trying to fix — and whether we're the right fit.
+            {tx.sub}
           </p>
         </div>
 
@@ -75,13 +78,13 @@ export default function CTA() {
               fontWeight: 400,
             }}
           >
-            Drop your email and we'll reach out within 24 hours
+            {tx.inputHint}
           </p>
 
           <div style={{ display: "flex", gap: "10px", marginBottom: "14px" }}>
             <input
               type="email"
-              placeholder="your@email.com"
+              placeholder={tx.placeholder}
               style={{
                 flex: 1,
                 background: "rgba(255,255,255,0.08)",
@@ -123,7 +126,7 @@ export default function CTA() {
                 ((e.currentTarget as HTMLElement).style.opacity = "1")
               }
             >
-              Get in touch
+              {tx.button}
             </button>
           </div>
 
@@ -134,7 +137,7 @@ export default function CTA() {
               marginBottom: "36px",
             }}
           >
-            Or reach us at{" "}
+            {tx.reachUs}{" "}
             <strong style={{ color: "rgba(255,255,255,0.5)", fontWeight: 500 }}>
               hello@retive.co
             </strong>
@@ -149,10 +152,7 @@ export default function CTA() {
           />
 
           <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
-            {[
-              { icon: "📞", label: "Free consultation call" },
-              { icon: "⏱", label: "Reply within 24h" },
-            ].map((item) => (
+            {tx.perks.map((item) => (
               <div
                 key={item.label}
                 style={{

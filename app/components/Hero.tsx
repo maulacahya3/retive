@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLang } from "../context/LanguageContext";
+import { t } from "../translations";
 
 const clients = [
   "Arkana",
@@ -13,11 +14,11 @@ const clients = [
   "Kastara",
 ];
 
-// Duplicate for seamless loop
 const clientsDouble = [...clients, ...clients];
 
 export default function Hero() {
-  const badgeRef = useRef<HTMLDivElement>(null);
+  const { lang } = useLang();
+  const tx = t[lang].hero;
 
   return (
     <section
@@ -50,7 +51,7 @@ export default function Hero() {
         }}
       />
 
-      {/* Inner content — centered like GTMLab */}
+      {/* Inner content */}
       <div
         style={{
           width: "100%",
@@ -90,7 +91,7 @@ export default function Hero() {
               flexShrink: 0,
             }}
           />
-          Done-for-you digital partner
+          {tx.badge}
         </div>
 
         {/* Main headline */}
@@ -106,10 +107,10 @@ export default function Hero() {
             marginBottom: "28px",
           }}
         >
-          Tell us your problem.
+          {tx.headline1}
           <br />
           <em style={{ color: "var(--gray-400)", fontStyle: "italic" }}>
-            We handle the rest.
+            {tx.headline2}
           </em>
         </h1>
 
@@ -125,9 +126,7 @@ export default function Hero() {
             fontWeight: 400,
           }}
         >
-          Retive analyzes your business challenges and executes the right
-          solution — from websites and workflow automation to systems that run
-          without you.
+          {tx.sub}
         </p>
 
         {/* CTA Buttons */}
@@ -162,7 +161,7 @@ export default function Hero() {
               ((e.currentTarget as HTMLElement).style.opacity = "1")
             }
           >
-            Start a conversation
+            {tx.cta1}
           </a>
           <a
             href="#how"
@@ -183,12 +182,12 @@ export default function Hero() {
               ((e.currentTarget as HTMLElement).style.color = "var(--gray-500)")
             }
           >
-            See how it works
+            {tx.cta2}
             <span style={{ fontSize: "16px" }}>→</span>
           </a>
         </div>
 
-        {/* Social proof row — like GTMLab's YC/Forbes badges */}
+        {/* Social proof row */}
         <div
           className="anim-fade-up anim-delay-5"
           style={{
@@ -200,13 +199,9 @@ export default function Hero() {
             justifyContent: "center",
           }}
         >
-          {[
-            { icon: "✦", label: "300+ projects delivered" },
-            { icon: "✦", label: "Avg. 12-week delivery" },
-            { icon: "✦", label: "3× faster operations" },
-          ].map((item) => (
+          {tx.stats.map((label) => (
             <div
-              key={item.label}
+              key={label}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -215,16 +210,14 @@ export default function Hero() {
                 color: "var(--gray-500)",
               }}
             >
-              <span style={{ fontSize: "8px", color: "var(--gray-400)" }}>
-                {item.icon}
-              </span>
-              {item.label}
+              <span style={{ fontSize: "8px", color: "var(--gray-400)" }}>✦</span>
+              {label}
             </div>
           ))}
         </div>
       </div>
 
-      {/* Client logos strip — full width, borderless, like GTMLab */}
+      {/* Client logos strip */}
       <div
         className="anim-fade-up anim-delay-5"
         style={{
@@ -239,7 +232,6 @@ export default function Hero() {
           background: "var(--white)",
         }}
       >
-        {/* Label */}
         <div
           style={{
             padding: "0 40px",
@@ -254,10 +246,9 @@ export default function Hero() {
             flexShrink: 0,
           }}
         >
-          Trusted by
+          {tx.trustedBy}
         </div>
 
-        {/* Scrolling logos */}
         <div style={{ overflow: "hidden", flex: 1 }}>
           <div
             className="animate-marquee"
@@ -280,12 +271,10 @@ export default function Hero() {
                   flexShrink: 0,
                 }}
                 onMouseEnter={(e) =>
-                  ((e.currentTarget as HTMLElement).style.color =
-                    "var(--gray-600)")
+                  ((e.currentTarget as HTMLElement).style.color = "var(--gray-600)")
                 }
                 onMouseLeave={(e) =>
-                  ((e.currentTarget as HTMLElement).style.color =
-                    "var(--gray-400)")
+                  ((e.currentTarget as HTMLElement).style.color = "var(--gray-400)")
                 }
               >
                 {name}

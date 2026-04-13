@@ -1,30 +1,13 @@
 "use client";
 
 import { useReveal } from "../hooks/useReveal";
-
-const testimonials = [
-  {
-    initials: "AR",
-    name: "Andi Rahmat",
-    role: "Operations Lead, Arkana",
-    text: "We'd been stuck with the same broken workflow for a year. Retive diagnosed it in one call and had a working solution in six weeks. It just runs now.",
-  },
-  {
-    initials: "SN",
-    name: "Sarah Nabilah",
-    role: "CEO, Veluma",
-    text: "They didn't try to sell us a package. They actually listened to what we needed and built something that fits exactly how we work. Rare.",
-  },
-  {
-    initials: "BW",
-    name: "Bagus Wicaksono",
-    role: "Founder, Deskara",
-    text: "Our new site went live in under two months and conversions doubled in the first quarter. The process was completely painless.",
-  },
-];
+import { useLang } from "../context/LanguageContext";
+import { t } from "../translations";
 
 export default function Testimonials() {
   const { ref } = useReveal();
+  const { lang } = useLang();
+  const tx = t[lang].testimonials;
 
   return (
     <section
@@ -47,7 +30,7 @@ export default function Testimonials() {
               marginBottom: "16px",
             }}
           >
-            What they say
+            {tx.label}
           </div>
           <h2
             style={{
@@ -60,9 +43,9 @@ export default function Testimonials() {
               display: "inline",
             }}
           >
-            Trusted by teams who needed things{" "}
+            {tx.heading}{" "}
             <em style={{ color: "var(--gray-400)", fontStyle: "italic" }}>
-              done
+              {tx.headingItalic}
             </em>
           </h2>
         </div>
@@ -75,9 +58,9 @@ export default function Testimonials() {
             gap: "16px",
           }}
         >
-          {testimonials.map((t, i) => (
+          {tx.items.map((item, i) => (
             <div
-              key={t.name}
+              key={item.name}
               className={`reveal reveal-d${i + 1}`}
               style={{
                 border: "1px solid var(--gray-200)",
@@ -109,7 +92,7 @@ export default function Testimonials() {
                   fontStyle: "italic",
                 }}
               >
-                "{t.text}"
+                "{item.text}"
               </p>
 
               <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -128,7 +111,7 @@ export default function Testimonials() {
                     flexShrink: 0,
                   }}
                 >
-                  {t.initials}
+                  {item.initials}
                 </div>
                 <div>
                   <div
@@ -139,10 +122,10 @@ export default function Testimonials() {
                       letterSpacing: "-0.2px",
                     }}
                   >
-                    {t.name}
+                    {item.name}
                   </div>
                   <div style={{ fontSize: "12px", color: "var(--gray-400)" }}>
-                    {t.role}
+                    {item.role}
                   </div>
                 </div>
               </div>

@@ -1,30 +1,13 @@
 "use client";
 
 import { useReveal } from "../hooks/useReveal";
-
-const results = [
-  {
-    metric: "3×",
-    label: "Faster operations",
-    text: "A logistics startup cut order processing time by 66% after we automated their entire intake and dispatch workflow.",
-    tag: "Logistics & Ops",
-  },
-  {
-    metric: "0h",
-    label: "Manual reporting per week",
-    text: "A retail brand eliminated weekly manual reports entirely — their dashboard now updates itself in real time.",
-    tag: "Retail",
-  },
-  {
-    metric: "12w",
-    label: "From idea to live",
-    text: "A service business went from zero digital presence to a fully operational website and booking system in 3 months.",
-    tag: "Professional Services",
-  },
-];
+import { useLang } from "../context/LanguageContext";
+import { t } from "../translations";
 
 export default function Results() {
   const { ref } = useReveal();
+  const { lang } = useLang();
+  const tx = t[lang].results;
 
   return (
     <section
@@ -52,7 +35,7 @@ export default function Results() {
               marginBottom: "16px",
             }}
           >
-            Impact
+            {tx.label}
           </div>
           <h2
             style={{
@@ -65,9 +48,9 @@ export default function Results() {
               display: "inline",
             }}
           >
-            Real results,{" "}
+            {tx.heading}{" "}
             <em style={{ color: "var(--gray-400)", fontStyle: "italic" }}>
-              real businesses
+              {tx.headingItalic}
             </em>
           </h2>
         </div>
@@ -80,7 +63,7 @@ export default function Results() {
             gap: "16px",
           }}
         >
-          {results.map((r, i) => (
+          {tx.items.map((r, i) => (
             <div
               key={r.metric}
               className={`reveal reveal-d${i + 1}`}
@@ -92,12 +75,10 @@ export default function Results() {
                 cursor: "default",
               }}
               onMouseEnter={(e) =>
-                ((e.currentTarget as HTMLElement).style.transform =
-                  "translateY(-3px)")
+                ((e.currentTarget as HTMLElement).style.transform = "translateY(-3px)")
               }
               onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLElement).style.transform =
-                  "translateY(0)")
+                ((e.currentTarget as HTMLElement).style.transform = "translateY(0)")
               }
             >
               <div

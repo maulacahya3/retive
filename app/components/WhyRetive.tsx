@@ -1,42 +1,13 @@
 "use client";
 
 import { useReveal } from "../hooks/useReveal";
-
-const reasons = [
-  {
-    num: "01",
-    title: "Problem-first, not service-first",
-    desc: "We don't push a service stack on you. We diagnose your actual bottleneck, then find the right solution from there.",
-  },
-  {
-    num: "02",
-    title: "We do the work",
-    desc: "No handoffs, no playbook PDFs. We roll up our sleeves and build it ourselves — end to end, start to finish.",
-  },
-  {
-    num: "03",
-    title: "Results you can measure",
-    desc: "Time saved. Revenue unlocked. Systems running. We define success upfront and we're accountable to it.",
-  },
-  {
-    num: "04",
-    title: "Built to run without you",
-    desc: "Everything we deliver is designed to operate independently. You shouldn't depend on us just to keep things alive.",
-  },
-  {
-    num: "05",
-    title: "Small team. Real impact.",
-    desc: "No bloated retainers. No account managers in the middle. You work directly with the people solving your problem.",
-  },
-  {
-    num: "06",
-    title: "Speed without shortcuts",
-    desc: "We move fast because we know what we're doing — not because we're skipping steps. Quality and pace, together.",
-  },
-];
+import { useLang } from "../context/LanguageContext";
+import { t } from "../translations";
 
 export default function WhyRetive() {
   const { ref } = useReveal();
+  const { lang } = useLang();
+  const tx = t[lang].why;
 
   return (
     <section
@@ -67,7 +38,7 @@ export default function WhyRetive() {
                 marginBottom: "16px",
               }}
             >
-              Why Retive
+              {tx.label}
             </div>
             <h2
               style={{
@@ -79,12 +50,12 @@ export default function WhyRetive() {
                 color: "var(--white)",
               }}
             >
-              Not a vendor.
+              {tx.heading1}
               <br />
-              Not a consultant.
+              {tx.heading2}
               <br />
               <em style={{ color: "rgba(255,255,255,0.35)", fontStyle: "italic" }}>
-                A partner who executes.
+                {tx.heading3}
               </em>
             </h2>
           </div>
@@ -96,8 +67,7 @@ export default function WhyRetive() {
               lineHeight: 1.65,
             }}
           >
-            Most agencies sell you what they have. We start with what you
-            actually need.
+            {tx.sub}
           </p>
         </div>
 
@@ -112,7 +82,7 @@ export default function WhyRetive() {
             overflow: "hidden",
           }}
         >
-          {reasons.map((r, i) => (
+          {tx.reasons.map((r, i) => (
             <div
               key={r.num}
               className={`reveal reveal-d${(i % 3) + 1}`}
@@ -126,8 +96,7 @@ export default function WhyRetive() {
                 ((e.currentTarget as HTMLElement).style.background = "#131311")
               }
               onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLElement).style.background =
-                  "var(--black)")
+                ((e.currentTarget as HTMLElement).style.background = "var(--black)")
               }
             >
               <div

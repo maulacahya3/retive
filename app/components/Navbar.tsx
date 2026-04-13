@@ -2,9 +2,13 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useLang } from "../context/LanguageContext";
+import { t } from "../translations";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const { lang, toggle } = useLang();
+  const tx = t[lang].navbar;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -55,12 +59,7 @@ export default function Navbar() {
           transform: "translateX(-50%)",
         }}
       >
-        {[
-          { label: "How it works", href: "#how" },
-          { label: "Services", href: "#services" },
-          { label: "Why us", href: "#why" },
-          { label: "Results", href: "#results" },
-        ].map((item) => (
+        {tx.links.map((item) => (
           <li key={item.label}>
             <a
               href={item.href}
@@ -87,6 +86,30 @@ export default function Navbar() {
 
       {/* Right CTA */}
       <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        {/* Language toggle */}
+        <button
+          onClick={toggle}
+          style={{
+            fontSize: "12px",
+            fontWeight: 600,
+            color: "var(--gray-500)",
+            background: "var(--gray-100)",
+            border: "1px solid var(--gray-200)",
+            borderRadius: "100px",
+            padding: "5px 12px",
+            cursor: "pointer",
+            letterSpacing: "0.5px",
+            transition: "all 0.2s",
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.background = "var(--gray-200)";
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.background = "var(--gray-100)";
+          }}
+        >
+          {lang === "en" ? "ID" : "EN"}
+        </button>
         <a
           href="#"
           style={{
@@ -95,7 +118,7 @@ export default function Navbar() {
             textDecoration: "none",
           }}
         >
-          Log in
+          {tx.login}
         </a>
         <a
           href="#cta"
@@ -117,7 +140,7 @@ export default function Navbar() {
             ((e.currentTarget as HTMLElement).style.opacity = "1")
           }
         >
-          Talk to us
+          {tx.cta}
         </a>
       </div>
     </nav>
