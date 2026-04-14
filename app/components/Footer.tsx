@@ -12,23 +12,26 @@ export default function Footer() {
       style={{
         background: "var(--black)",
         borderTop: "1px solid rgba(255,255,255,0.07)",
-        padding: "44px 56px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: "20px",
       }}
     >
-      <span
+      <div
+        className="stack-mobile center-mobile"
         style={{
-          fontFamily: "var(--font-display)",
-          fontSize: "18px",
-          color: "rgba(255,255,255,0.6)",
+          maxWidth: "1200px",
+          margin: "0 auto",
+          padding: "44px 56px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: "20px",
         }}
       >
-        Retive
-      </span>
+      <img
+        src="/logo.svg"
+        alt="Retive"
+        style={{ height: "24px", width: "auto", opacity: 0.5, filter: "invert(1)" }}
+      />
 
       <ul
         style={{
@@ -66,6 +69,7 @@ export default function Footer() {
       <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.2)" }}>
         {tx.copy}
       </span>
+      </div>
     </footer>
   );
 }

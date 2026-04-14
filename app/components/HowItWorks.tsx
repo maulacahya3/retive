@@ -12,6 +12,7 @@ export default function HowItWorks() {
   return (
     <section
       id="how"
+      className="section-pad"
       style={{
         background: "var(--cream)",
         borderTop: "1px solid var(--gray-200)",
@@ -22,7 +23,7 @@ export default function HowItWorks() {
       <div ref={ref} style={{ maxWidth: "1200px", margin: "0 auto" }}>
         {/* Header */}
         <div
-          className="reveal"
+          className="reveal stack-mobile"
           style={{
             display: "flex",
             justifyContent: "space-between",
@@ -76,6 +77,7 @@ export default function HowItWorks() {
 
         {/* Steps grid */}
         <div
+          className="grid-3"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(3, 1fr)",

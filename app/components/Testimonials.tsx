@@ -12,6 +12,7 @@ export default function Testimonials() {
   return (
     <section
       id="testimonials"
+      className="section-pad"
       style={{ padding: "100px 56px", background: "var(--white)" }}
     >
       <div ref={ref} style={{ maxWidth: "1200px", margin: "0 auto" }}>
@@ -52,6 +53,7 @@ export default function Testimonials() {
 
         {/* Cards */}
         <div
+          className="grid-3"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(3, 1fr)",

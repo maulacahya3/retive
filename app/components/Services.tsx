@@ -10,11 +10,11 @@ export default function Services() {
   const tx = t[lang].services;
 
   return (
-    <section id="services" style={{ padding: "100px 56px", background: "var(--white)" }}>
+    <section id="services" className="section-pad" style={{ padding: "100px 56px", background: "var(--white)" }}>
       <div ref={ref} style={{ maxWidth: "1200px", margin: "0 auto" }}>
         {/* Header */}
         <div
-          className="reveal"
+          className="reveal stack-mobile"
           style={{
             display: "flex",
             justifyContent: "space-between",
@@ -80,6 +80,7 @@ export default function Services() {
 
         {/* Grid */}
         <div
+          className="grid-2"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(2, 1fr)",

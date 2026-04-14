@@ -12,6 +12,7 @@ export default function Results() {
   return (
     <section
       id="results"
+      className="section-pad"
       style={{
         background: "var(--cream)",
         borderTop: "1px solid var(--gray-200)",
@@ -57,6 +58,7 @@ export default function Results() {
 
         {/* Cards */}
         <div
+          className="grid-3"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(3, 1fr)",
@@ -90,6 +92,7 @@ export default function Results() {
                   letterSpacing: "-3px",
                   lineHeight: 1,
                   marginBottom: "6px",
+                  opacity: 0.15,
                 }}
               >
                 {r.metric}

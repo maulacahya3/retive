@@ -1,11 +1,38 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap');
+
+@font-face {
+  font-family: 'Perfect Dream';
+  src: url('/font/PerfectDream-Regular.woff') format('woff'),
+       url('/font/PerfectDream-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Perfect Dream';
+  src: url('/font/PerfectDream-RegularItalic.woff') format('woff'),
+       url('/font/PerfectDream-RegularItalic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Perfect Dream';
+  src: url('/font/PerfectDream-Bold.woff') format('woff'),
+       url('/font/PerfectDream-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --font-display: 'DM Serif Display', 'Saffela', Georgia, 'Times New Roman', serif;
+  --font-display: 'Perfect Dream', Georgia, 'Times New Roman', serif;
   --font-sans: 'DM Sans', 'General Sans', -apple-system, sans-serif;
   --black: #0d0d0b;
   --white: #ffffff;
@@ -62,3 +89,36 @@ body {
 .reveal-d4 { transition-delay: 0.32s; }
 .reveal-d5 { transition-delay: 0.40s; }
 .reveal-d6 { transition-delay: 0.48s; }
+
+/* ── Responsive ─────────────────────────────── */
+@media (max-width: 768px) {
+  .section-pad   { padding: 72px 24px !important; }
+  .grid-3        { grid-template-columns: 1fr !important; }
+  .grid-2        { grid-template-columns: 1fr !important; }
+  .hide-mobile   { display: none !important; }
+  .stack-mobile  { flex-direction: column !important; gap: 24px !important; }
+  .center-mobile { text-align: center !important; align-items: center !important; }
+  .full-mobile   { width: 100% !important; max-width: 100% !important; }
+
+  .show-mobile-flex { display: flex !important; }
+  .hide-desktop { display: none; }
+
+  /* Navbar floating pill */
+  .nav-wrap {
+    top: 16px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%);
+    width: auto !important;
+    border-radius: 100px !important;
+    border: 1px solid rgba(0,0,0,0.08) !important;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.10) !important;
+    background: rgba(255,255,255,0.88) !important;
+    backdrop-filter: blur(20px) !important;
+  }
+  .nav-inner {
+    padding: 10px 16px !important;
+    max-width: none !important;
+  }
+  .nav-scrolled-bg { background: transparent !important; }
+}

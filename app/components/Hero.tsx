@@ -1,20 +1,226 @@
 "use client";
 
+import { useRef, useEffect } from "react";
 import { useLang } from "../context/LanguageContext";
 import { t } from "../translations";
 
-const clients = [
-  "Arkana",
-  "Sinara Group",
-  "Veluma",
-  "Orbitix",
-  "Deskara",
-  "Lumenode",
-  "Pilaras",
-  "Kastara",
-];
+const CELL = 48;
+const FALL_DUR = 420;
+const RISE_DUR = 380;
+const PAUSE_DUR = 100;
+const TRIGGER_R = 110;
 
-const clientsDouble = [...clients, ...clients];
+type Phase = "idle" | "falling" | "pausing" | "rising";
+
+type Cell = {
+  phase: Phase;
+  t: number;
+  delay: number;
+  dirX: number;   // normalized direction toward cursor
+  dirY: number;
+};
+
+function GridCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mouse = useRef({ x: -9999, y: -9999 });
+  const cells = useRef<Map<string, Cell>>(new Map());
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d")!;
+
+    let W = 0, H = 0;
+
+    function resize() {
+      if (!canvas) return;
+      W = canvas.width = canvas.offsetWidth;
+      H = canvas.height = canvas.offsetHeight;
+    }
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    function onMove(e: MouseEvent) {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      mouse.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+    window.addEventListener("mousemove", onMove);
+
+    function draw(now: number) {
+      if (!canvas) return;
+      ctx.clearRect(0, 0, W, H);
+
+      const cols = Math.ceil(W / CELL) + 1;
+      const rows = Math.ceil(H / CELL) + 1;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = c * CELL;
+          const y = r * CELL;
+          const cx = x + CELL / 2;
+          const cy = y + CELL / 2;
+
+          const dx = mouse.current.x - cx;
+          const dy = mouse.current.y - cy;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          const key = `${c},${r}`;
+          let cell = cells.current.get(key);
+
+          // Trigger collapse when cursor enters radius
+          if (dist < TRIGGER_R && (!cell || cell.phase === "idle")) {
+            const stagger = (dist / TRIGGER_R) * 150;
+            const len = dist || 1;
+            cells.current.set(key, {
+              phase: "falling",
+              t: now,
+              delay: stagger,
+              dirX: -dx / len,  // toward cursor
+              dirY: -dy / len,
+            });
+            cell = cells.current.get(key)!;
+          }
+
+          // Advance phase
+          if (cell) {
+            const elapsed = now - cell.t - cell.delay;
+            if (elapsed < 0) {
+              // still in stagger delay — draw idle
+              drawBox(ctx, x, y, cx, cy, "idle", 0);
+              continue;
+            }
+
+            if (cell.phase === "falling" && elapsed >= FALL_DUR) {
+              cell.phase = "pausing";
+              cell.t = now;
+              cell.delay = 0;
+            } else if (cell.phase === "pausing" && elapsed >= PAUSE_DUR) {
+              cell.phase = "rising";
+              cell.t = now;
+              cell.delay = 0;
+            } else if (cell.phase === "rising" && elapsed >= RISE_DUR) {
+              if (dist < TRIGGER_R) {
+                const len = dist || 1;
+                cell.phase = "falling";
+                cell.t = now;
+                cell.delay = (dist / TRIGGER_R) * 80;
+                cell.dirX = -dx / len;
+                cell.dirY = -dy / len;
+              } else {
+                cells.current.delete(key);
+                drawBox(ctx, x, y, cx, cy, "idle", 0);
+                continue;
+              }
+            }
+
+            const progress = Math.max(0, Math.min(1, elapsed / getDur(cell.phase)));
+            drawBox(ctx, x, y, cx, cy, cell.phase, progress, cell.dirX, cell.dirY);
+          } else {
+            drawBox(ctx, x, y, cx, cy, "idle", 0);
+          }
+        }
+      }
+
+      rafRef.current = requestAnimationFrame(draw);
+    }
+
+    rafRef.current = requestAnimationFrame(draw);
+
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      window.removeEventListener("mousemove", onMove);
+      ro.disconnect();
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        pointerEvents: "none",
+      }}
+    />
+  );
+}
+
+function getDur(phase: Phase) {
+  if (phase === "falling") return FALL_DUR;
+  if (phase === "pausing") return PAUSE_DUR;
+  return RISE_DUR;
+}
+
+function drawBox(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  cx: number,
+  cy: number,
+  phase: Phase,
+  progress: number,
+  dirX = 0,
+  dirY = 1,
+) {
+  ctx.save();
+
+  if (phase === "idle") {
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = "rgba(0,0,0,0.055)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.rect(x, y, CELL, CELL);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  if (phase === "pausing") {
+    ctx.restore();
+    return;
+  }
+
+  if (phase === "falling") {
+    const ease = progress * progress;
+    const move = ease * CELL * 1.4;
+    const scale = 1 - ease * 0.35;
+    const alpha = 1 - ease;
+
+    ctx.globalAlpha = Math.max(0, alpha);
+    ctx.translate(cx + dirX * move, cy + dirY * move);
+    ctx.scale(scale, scale);
+    ctx.translate(-cx, -cy);
+
+    ctx.strokeStyle = `rgba(200, 169, 122, ${0.75 * (1 - ease)})`;
+    ctx.fillStyle = `rgba(200, 169, 122, ${0.22 * (1 - ease)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.rect(x, y, CELL, CELL);
+    ctx.fill();
+    ctx.stroke();
+  } else if (phase === "rising") {
+    const ease = 1 - (1 - progress) * (1 - progress);
+    // rise from opposite direction (come back from where it fell)
+    const move = (1 - ease) * CELL * 0.5;
+
+    ctx.globalAlpha = Math.max(0, ease);
+    ctx.translate(cx - dirX * move, cy - dirY * move);
+    ctx.translate(-cx, -cy);
+
+    ctx.strokeStyle = "rgba(0,0,0,0.055)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.rect(x, y, CELL, CELL);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
 
 export default function Hero() {
   const { lang } = useLang();
@@ -35,25 +241,27 @@ export default function Hero() {
         overflow: "hidden",
       }}
     >
-      {/* Subtle radial glow behind headline */}
+      {/* Grid animation */}
+      <GridCanvas />
+
+      {/* Radial fade mask */}
       <div
         aria-hidden
         style={{
           position: "absolute",
-          top: "10%",
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "900px",
-          height: "600px",
+          inset: 0,
           background:
-            "radial-gradient(ellipse at center, rgba(200,169,122,0.07) 0%, transparent 68%)",
+            "radial-gradient(ellipse 70% 60% at 50% 50%, transparent 30%, var(--white) 100%)",
           pointerEvents: "none",
+          zIndex: 1,
         }}
       />
 
       {/* Inner content */}
       <div
         style={{
+          position: "relative",
+          zIndex: 2,
           width: "100%",
           maxWidth: "860px",
           padding: "0 24px",
@@ -214,73 +422,6 @@ export default function Hero() {
               {label}
             </div>
           ))}
-        </div>
-      </div>
-
-      {/* Client logos strip */}
-      <div
-        className="anim-fade-up anim-delay-5"
-        style={{
-          width: "100%",
-          borderTop: "1px solid var(--gray-200)",
-          borderBottom: "1px solid var(--gray-200)",
-          padding: "24px 0",
-          display: "flex",
-          alignItems: "center",
-          gap: "0",
-          overflow: "hidden",
-          background: "var(--white)",
-        }}
-      >
-        <div
-          style={{
-            padding: "0 40px",
-            fontSize: "11px",
-            fontWeight: 500,
-            textTransform: "uppercase",
-            letterSpacing: "1.8px",
-            color: "var(--gray-400)",
-            whiteSpace: "nowrap",
-            borderRight: "1px solid var(--gray-200)",
-            marginRight: "40px",
-            flexShrink: 0,
-          }}
-        >
-          {tx.trustedBy}
-        </div>
-
-        <div style={{ overflow: "hidden", flex: 1 }}>
-          <div
-            className="animate-marquee"
-            style={{
-              display: "flex",
-              gap: "60px",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {clientsDouble.map((name, i) => (
-              <span
-                key={i}
-                style={{
-                  fontSize: "14px",
-                  fontWeight: 500,
-                  color: "var(--gray-400)",
-                  letterSpacing: "-0.2px",
-                  transition: "color 0.2s",
-                  cursor: "default",
-                  flexShrink: 0,
-                }}
-                onMouseEnter={(e) =>
-                  ((e.currentTarget as HTMLElement).style.color = "var(--gray-600)")
-                }
-                onMouseLeave={(e) =>
-                  ((e.currentTarget as HTMLElement).style.color = "var(--gray-400)")
-                }
-              >
-                {name}
-              </span>
-            ))}
-          </div>
         </div>
       </div>
     </section>

@@ -12,12 +12,13 @@ export default function WhyRetive() {
   return (
     <section
       id="why"
+      className="section-pad"
       style={{ background: "var(--black)", padding: "100px 56px" }}
     >
       <div ref={ref} style={{ maxWidth: "1200px", margin: "0 auto" }}>
         {/* Header */}
         <div
-          className="reveal"
+          className="reveal stack-mobile"
           style={{
             display: "flex",
             justifyContent: "space-between",
@@ -73,6 +74,7 @@ export default function WhyRetive() {
 
         {/* Grid */}
         <div
+          className="grid-3"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(3, 1fr)",

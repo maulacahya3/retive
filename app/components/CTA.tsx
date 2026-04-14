@@ -12,10 +12,12 @@ export default function CTA() {
   return (
     <section
       id="cta"
+      className="section-pad"
       style={{ background: "var(--black)", padding: "120px 56px" }}
     >
       <div
         ref={ref}
+        className="grid-2"
         style={{
           maxWidth: "1200px",
           margin: "0 auto",
