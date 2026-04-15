@@ -16,8 +16,6 @@ type Cell = {
   phase: Phase;
   t: number;
   delay: number;
-  dirX: number;   // normalized direction toward cursor
-  dirY: number;
 };
 
 function GridCanvas() {
@@ -73,14 +71,7 @@ function GridCanvas() {
           // Trigger collapse when cursor enters radius
           if (dist < TRIGGER_R && (!cell || cell.phase === "idle")) {
             const stagger = (dist / TRIGGER_R) * 150;
-            const len = dist || 1;
-            cells.current.set(key, {
-              phase: "falling",
-              t: now,
-              delay: stagger,
-              dirX: -dx / len,  // toward cursor
-              dirY: -dy / len,
-            });
+            cells.current.set(key, { phase: "falling", t: now, delay: stagger });
             cell = cells.current.get(key)!;
           }
 
@@ -88,8 +79,7 @@ function GridCanvas() {
           if (cell) {
             const elapsed = now - cell.t - cell.delay;
             if (elapsed < 0) {
-              // still in stagger delay — draw idle
-              drawBox(ctx, x, y, cx, cy, "idle", 0);
+              drawBox(ctx, x, y, "idle", 0);
               continue;
             }
 
@@ -103,23 +93,20 @@ function GridCanvas() {
               cell.delay = 0;
             } else if (cell.phase === "rising" && elapsed >= RISE_DUR) {
               if (dist < TRIGGER_R) {
-                const len = dist || 1;
                 cell.phase = "falling";
                 cell.t = now;
                 cell.delay = (dist / TRIGGER_R) * 80;
-                cell.dirX = -dx / len;
-                cell.dirY = -dy / len;
               } else {
                 cells.current.delete(key);
-                drawBox(ctx, x, y, cx, cy, "idle", 0);
+                drawBox(ctx, x, y, "idle", 0);
                 continue;
               }
             }
 
             const progress = Math.max(0, Math.min(1, elapsed / getDur(cell.phase)));
-            drawBox(ctx, x, y, cx, cy, cell.phase, progress, cell.dirX, cell.dirY);
+            drawBox(ctx, x, y, cell.phase, progress);
           } else {
-            drawBox(ctx, x, y, cx, cy, "idle", 0);
+            drawBox(ctx, x, y, "idle", 0);
           }
         }
       }
@@ -160,12 +147,8 @@ function drawBox(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
-  cx: number,
-  cy: number,
   phase: Phase,
   progress: number,
-  dirX = 0,
-  dirY = 1,
 ) {
   ctx.save();
 
@@ -187,17 +170,14 @@ function drawBox(
 
   if (phase === "falling") {
     const ease = progress * progress;
-    const move = ease * CELL * 1.4;
-    const scale = 1 - ease * 0.35;
+    const ty = ease * CELL * 1.2;
     const alpha = 1 - ease;
 
     ctx.globalAlpha = Math.max(0, alpha);
-    ctx.translate(cx + dirX * move, cy + dirY * move);
-    ctx.scale(scale, scale);
-    ctx.translate(-cx, -cy);
+    ctx.translate(0, ty);
 
-    ctx.strokeStyle = `rgba(200, 169, 122, ${0.75 * (1 - ease)})`;
-    ctx.fillStyle = `rgba(200, 169, 122, ${0.22 * (1 - ease)})`;
+    ctx.strokeStyle = `rgba(200, 169, 122, ${0.6 * (1 - ease)})`;
+    ctx.fillStyle = `rgba(200, 169, 122, ${0.15 * (1 - ease)})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.rect(x, y, CELL, CELL);
@@ -205,12 +185,11 @@ function drawBox(
     ctx.stroke();
   } else if (phase === "rising") {
     const ease = 1 - (1 - progress) * (1 - progress);
-    // rise from opposite direction (come back from where it fell)
-    const move = (1 - ease) * CELL * 0.5;
+    const ty = (1 - ease) * -CELL * 0.5;
+    const alpha = ease;
 
-    ctx.globalAlpha = Math.max(0, ease);
-    ctx.translate(cx - dirX * move, cy - dirY * move);
-    ctx.translate(-cx, -cy);
+    ctx.globalAlpha = Math.max(0, alpha);
+    ctx.translate(0, ty);
 
     ctx.strokeStyle = "rgba(0,0,0,0.055)";
     ctx.lineWidth = 1;
@@ -228,6 +207,7 @@ export default function Hero() {
 
   return (
     <section
+      className="hero-section"
       style={{
         minHeight: "100vh",
         display: "flex",
@@ -263,7 +243,7 @@ export default function Hero() {
           position: "relative",
           zIndex: 2,
           width: "100%",
-          maxWidth: "860px",
+          maxWidth: "1200px",
           padding: "0 24px",
           display: "flex",
           flexDirection: "column",
@@ -274,7 +254,7 @@ export default function Hero() {
       >
         {/* Badge pill */}
         <div
-          className="anim-fade-up anim-delay-1"
+          className="anim-fade-up anim-delay-1 hero-badge"
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -290,29 +270,21 @@ export default function Hero() {
             letterSpacing: "0.2px",
           }}
         >
-          <span
-            style={{
-              width: "6px",
-              height: "6px",
-              borderRadius: "50%",
-              background: "#22c55e",
-              flexShrink: 0,
-            }}
-          />
           {tx.badge}
         </div>
 
         {/* Main headline */}
         <h1
-          className="anim-fade-up anim-delay-2"
+          className="anim-fade-up anim-delay-2 hero-headline"
           style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "clamp(48px, 7.5vw, 88px)",
+            fontFamily: "'Saffela', Georgia, serif",
+            fontSize: "clamp(36px, 7vw, 96px)",
             fontWeight: 400,
-            lineHeight: 1.04,
-            letterSpacing: "-3px",
+            lineHeight: 1.06,
+            letterSpacing: "-2.5px",
             color: "var(--black)",
             marginBottom: "28px",
+            maxWidth: "100%",
           }}
         >
           {tx.headline1}
@@ -324,7 +296,7 @@ export default function Hero() {
 
         {/* Subtext */}
         <p
-          className="anim-fade-up anim-delay-3"
+          className="anim-fade-up anim-delay-3 hero-sub"
           style={{
             fontSize: "17px",
             color: "var(--gray-600)",
@@ -339,12 +311,12 @@ export default function Hero() {
 
         {/* CTA Buttons */}
         <div
-          className="anim-fade-up anim-delay-4"
+          className="anim-fade-up anim-delay-4 hero-cta"
           style={{
             display: "flex",
             alignItems: "center",
-            gap: "14px",
-            marginBottom: "64px",
+            gap: "42px",
+            marginBottom: "80px",
             flexWrap: "wrap",
             justifyContent: "center",
           }}
@@ -395,34 +367,6 @@ export default function Hero() {
           </a>
         </div>
 
-        {/* Social proof row */}
-        <div
-          className="anim-fade-up anim-delay-5"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "24px",
-            marginBottom: "72px",
-            flexWrap: "wrap",
-            justifyContent: "center",
-          }}
-        >
-          {tx.stats.map((label) => (
-            <div
-              key={label}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                fontSize: "13px",
-                color: "var(--gray-500)",
-              }}
-            >
-              <span style={{ fontSize: "8px", color: "var(--gray-400)" }}>✦</span>
-              {label}
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );

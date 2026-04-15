@@ -158,8 +158,8 @@ export default function Navbar() {
           style={{
             position: "fixed",
             top: "76px",
-            left: "16px",
-            right: "16px",
+            left: "24px",
+            right: "24px",
             zIndex: 99,
             background: "rgba(255,255,255,0.96)",
             backdropFilter: "blur(20px)",
