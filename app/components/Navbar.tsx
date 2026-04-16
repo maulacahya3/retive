@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useLang } from "../context/LanguageContext";
 import { t } from "../translations";
 
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [isDark, setIsDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { lang, toggle } = useLang();
   const tx = t[lang].navbar;
@@ -17,28 +19,77 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    const sectionIds = ["how", "why", "cta"];
+    const targets = [
+      ...sectionIds.map((id) => document.getElementById(id)),
+      document.querySelector("footer"),
+    ].filter(Boolean) as Element[];
+
+    const observer = new IntersectionObserver(
+      () => {
+        // Check which element is covering the navbar (top ~60px)
+        const navY = 60;
+        const el = document.elementFromPoint(window.innerWidth / 2, navY);
+        if (!el) return;
+        const section = el.closest("section, footer, main > *");
+        if (!section) return;
+        const bg = window.getComputedStyle(section).backgroundColor;
+        // Parse rgb and decide dark/light
+        const match = bg.match(/\d+/g);
+        if (!match) return;
+        const [r, g, b] = match.map(Number);
+        const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        setIsDark(luminance < 0.4);
+      },
+      { threshold: [0, 0.1, 0.5, 1] }
+    );
+
+    targets.forEach((t) => observer.observe(t));
+    return () => observer.disconnect();
+  }, []);
+
+  // Derived theme tokens
+  const navBg = scrolled
+    ? isDark
+      ? "rgba(10,10,10,0.92)"
+      : "rgba(255,255,255,0.96)"
+    : "transparent";
+  const navBorder = scrolled
+    ? isDark
+      ? "1px solid rgba(255,255,255,0.10)"
+      : "1px solid #e2ded6"
+    : "1px solid transparent";
+  const linkColor = isDark ? "rgba(255,255,255,0.55)" : "var(--gray-500)";
+  const linkHover = isDark ? "#ffffff" : "var(--black)";
+  const ctaBg = isDark ? "#ffffff" : "var(--black)";
+  const ctaColor = isDark ? "var(--black)" : "var(--white)";
+  const hamburgerColor = isDark ? "#ffffff" : "var(--black)";
+
   return (
     <>
       <nav
         className="nav-wrap"
         style={{
           position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
+          top: scrolled ? "12px" : 0,
+          left: scrolled ? "12.5%" : 0,
+          right: scrolled ? "12.5%" : 0,
           zIndex: 100,
-          background: scrolled ? "rgba(255,255,255,0.96)" : "transparent",
+          background: navBg,
           backdropFilter: scrolled ? "blur(16px)" : "none",
-          borderBottom: scrolled ? "1px solid #e2ded6" : "1px solid transparent",
-          transition: "all 0.3s ease",
+          border: navBorder,
+          borderRadius: scrolled ? "20px" : "0px",
+          boxShadow: scrolled ? "0 4px 24px rgba(0,0,0,0.10)" : "none",
+          transition: "all 0.35s cubic-bezier(0.4, 0, 0.2, 1)",
         }}
       >
         <div
           className="nav-inner"
           style={{
-            maxWidth: "1200px",
-            margin: "0 auto",
-            padding: "18px 56px",
+            maxWidth: scrolled ? "none" : "1200px",
+            margin: scrolled ? "0" : "0 auto",
+            padding: scrolled ? "14px 24px" : "18px 56px",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -68,14 +119,14 @@ export default function Navbar() {
                   href={item.href}
                   style={{
                     fontSize: "13.5px",
-                    color: "var(--gray-500)",
+                    color: linkColor,
                     textDecoration: "none",
                     fontWeight: 400,
                     letterSpacing: "-0.1px",
                     transition: "color 0.2s",
                   }}
-                  onMouseEnter={(e) => ((e.target as HTMLElement).style.color = "var(--black)")}
-                  onMouseLeave={(e) => ((e.target as HTMLElement).style.color = "var(--gray-500)")}
+                  onMouseEnter={(e) => ((e.target as HTMLElement).style.color = linkHover)}
+                  onMouseLeave={(e) => ((e.target as HTMLElement).style.color = linkColor)}
                 >
                   {item.label}
                 </a>
@@ -85,12 +136,12 @@ export default function Navbar() {
 
           {/* Right — desktop */}
           <div className="hide-mobile" style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <LangToggle lang={lang} toggle={toggle} />
+            <LangToggle lang={lang} toggle={toggle} isDark={isDark} />
             <a
               href="#cta"
               style={{
-                background: "var(--black)",
-                color: "var(--white)",
+                background: ctaBg,
+                color: ctaColor,
                 padding: "9px 20px",
                 borderRadius: "100px",
                 fontSize: "13px",
@@ -108,14 +159,10 @@ export default function Navbar() {
 
           {/* Right — mobile: lang + hamburger */}
           <div
-            style={{
-              display: "none",
-              alignItems: "center",
-              gap: "10px",
-            }}
+            style={{ display: "none", alignItems: "center", gap: "10px" }}
             className="show-mobile-flex"
           >
-            <LangToggle lang={lang} toggle={toggle} />
+            <LangToggle lang={lang} toggle={toggle} isDark={isDark} />
             <button
               onClick={() => setMenuOpen((o) => !o)}
               style={{
@@ -129,24 +176,17 @@ export default function Navbar() {
               }}
               aria-label="Menu"
             >
-              <span style={{
-                display: "block", width: "20px", height: "1.5px",
-                background: "var(--black)",
-                transition: "all 0.2s",
-                transform: menuOpen ? "translateY(6.5px) rotate(45deg)" : "none",
-              }} />
-              <span style={{
-                display: "block", width: "20px", height: "1.5px",
-                background: "var(--black)",
-                transition: "all 0.2s",
-                opacity: menuOpen ? 0 : 1,
-              }} />
-              <span style={{
-                display: "block", width: "20px", height: "1.5px",
-                background: "var(--black)",
-                transition: "all 0.2s",
-                transform: menuOpen ? "translateY(-6.5px) rotate(-45deg)" : "none",
-              }} />
+              {[
+                menuOpen ? "translateY(6.5px) rotate(45deg)" : "none",
+                "opacity",
+                menuOpen ? "translateY(-6.5px) rotate(-45deg)" : "none",
+              ].map((val, i) =>
+                i === 1 ? (
+                  <span key={i} style={{ display: "block", width: "20px", height: "1.5px", background: hamburgerColor, transition: "all 0.2s", opacity: menuOpen ? 0 : 1 }} />
+                ) : (
+                  <span key={i} style={{ display: "block", width: "20px", height: "1.5px", background: hamburgerColor, transition: "all 0.2s", transform: val as string }} />
+                )
+              )}
             </button>
           </div>
         </div>
@@ -157,7 +197,7 @@ export default function Navbar() {
         <div
           style={{
             position: "fixed",
-            top: "76px",
+            top: scrolled ? "80px" : "68px",
             left: "24px",
             right: "24px",
             zIndex: 99,
@@ -215,15 +255,15 @@ export default function Navbar() {
   );
 }
 
-function LangToggle({ lang, toggle }: { lang: "en" | "id"; toggle: () => void }) {
+function LangToggle({ lang, toggle, isDark }: { lang: "en" | "id"; toggle: () => void; isDark: boolean }) {
   return (
     <button
       onClick={toggle}
       style={{
         display: "flex",
         alignItems: "center",
-        background: "var(--gray-100)",
-        border: "1px solid var(--gray-200)",
+        background: isDark ? "rgba(255,255,255,0.10)" : "var(--gray-100)",
+        border: isDark ? "1px solid rgba(255,255,255,0.15)" : "1px solid var(--gray-200)",
         borderRadius: "100px",
         padding: "3px",
         cursor: "pointer",
@@ -239,8 +279,8 @@ function LangToggle({ lang, toggle }: { lang: "en" | "id"; toggle: () => void })
             padding: "4px 10px",
             borderRadius: "100px",
             transition: "all 0.2s",
-            background: lang === l ? "var(--black)" : "transparent",
-            color: lang === l ? "var(--white)" : "var(--gray-400)",
+            background: lang === l ? (isDark ? "#ffffff" : "var(--black)") : "transparent",
+            color: lang === l ? (isDark ? "var(--black)" : "var(--white)") : isDark ? "rgba(255,255,255,0.4)" : "var(--gray-400)",
             textTransform: "uppercase" as const,
           }}
         >

@@ -1,5 +1,6 @@
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
+import Pillars from "./components/Pillars";
 import HowItWorks from "./components/HowItWorks";
 import Services from "./components/Services";
 import WhyRetive from "./components/WhyRetive";
@@ -16,6 +17,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <Pillars />
         <HowItWorks />
         <Services />
         <WhyRetive />

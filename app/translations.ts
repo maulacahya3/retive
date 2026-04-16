@@ -17,6 +17,30 @@ export const t = {
       cta1: "Start a conversation",
       cta2: "See how it works",
     },
+    pillars: {
+      label: "Across every project",
+      heading1: "Built to fit how",
+      heading2: "you actually work.",
+      sub: "Every project runs on the same foundation. The scale adjusts. The quality doesn't.",
+      items: [
+        {
+          title: "Quick Delivery",
+          desc: "Most projects go live in 2 to 6 weeks. No drawn-out timelines, no fluff.",
+        },
+        {
+          title: "AI-Powered Build",
+          desc: "Automation and AI are built into everything we ship — not sold as an extra.",
+        },
+        {
+          title: "One Team, All Angles",
+          desc: "Design, dev, ads, social, and automation — handled under one roof.",
+        },
+        {
+          title: "100% Yours",
+          desc: "Code, designs, accounts, systems — you own it all. No lock-in, no dependency.",
+        },
+      ],
+    },
     how: {
       label: "How We Work",
       heading1: "3 layers.",
@@ -238,12 +262,36 @@ export const t = {
       cta: "Hubungi Kami",
     },
     hero: {
-      badge: "Tim berpengalaman. Hasil nyata.",
-      headline1: "Tumbuh lebih cepat, jangkau lebih jauh,",
-      headline2: "dan lakukan lebih banyak dengan lebih sedikit.",
-      sub: "Kami bantu bisnis berkembang dan individu bekerja lebih efisien — lewat design, development, sosial media, iklan, dan sistem yang dibangun oleh orang yang sudah pernah melakukannya.",
+      badge: "Tim Terbukti → Semua Sudut Tercover.",
+      headline1: "Tumbuh Lebih Cepat.",
+      headline2: "Lakukan Lebih Banyak Dengan Lebih Sedikit.",
+      sub: "Kami rancang, bangun, dan jalankan sistem digitalmu — biar kamu fokus ke hal yang penting.",
       cta1: "Mulai Percakapan",
       cta2: "Lihat cara kerjanya",
+    },
+    pillars: {
+      label: "Di Setiap Project",
+      heading1: "Dibangun menyesuaikan",
+      heading2: "cara kerjamu.",
+      sub: "Setiap project berjalan di pondasi yang sama. Skalanya menyesuaikan. Kualitasnya tidak.",
+      items: [
+        {
+          title: "Delivery Cepat",
+          desc: "Kebanyakan project live dalam 2 sampai 6 minggu. Tanpa timeline bertele-tele.",
+        },
+        {
+          title: "Didukung AI",
+          desc: "Otomasi dan AI sudah jadi bagian dari yang kami bangun — bukan fitur tambahan.",
+        },
+        {
+          title: "Satu Tim, Semua Sisi",
+          desc: "Design, dev, iklan, sosmed, dan otomasi — semua dalam satu atap.",
+        },
+        {
+          title: "100% Milikmu",
+          desc: "Kode, desain, akun, sistem — semuanya milikmu. Tanpa lock-in, tanpa ketergantungan.",
+        },
+      ],
     },
     how: {
       label: "Cara Kerja Kami",
